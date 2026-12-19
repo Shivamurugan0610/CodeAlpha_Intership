@@ -1,0 +1,196 @@
+#include <iostream>
+using namespace std;
+
+const int SIZE = 9;
+
+// Display Sudoku grid
+void displayGrid(int grid[SIZE][SIZE])
+{
+    cout << "\n========== SUDOKU ==========\n";
+
+    for (int row = 0; row < SIZE; row++)
+    {
+        if (row % 3 == 0 && row != 0)
+            cout << "-------------------------\n";
+
+        for (int col = 0; col < SIZE; col++)
+        {
+            if (col % 3 == 0 && col != 0)
+                cout << "| ";
+
+            cout << grid[row][col] << " ";
+        }
+
+        cout << endl;
+    }
+
+    cout << "============================\n";
+}
+
+// Check row constraint
+bool checkRow(int grid[SIZE][SIZE], int row, int num)
+{
+    for (int col = 0; col < SIZE; col++)
+    {
+        if (grid[row][col] == num)
+            return false;
+    }
+
+    return true;
+}
+
+// Check column constraint
+bool checkColumn(int grid[SIZE][SIZE], int col, int num)
+{
+    for (int row = 0; row < SIZE; row++)
+    {
+        if (grid[row][col] == num)
+            return false;
+    }
+
+    return true;
+}
+
+// Check 3x3 box constraint
+bool checkBox(int grid[SIZE][SIZE],
+              int startRow,
+              int startCol,
+              int num)
+{
+    for (int row = 0; row < 3; row++)
+    {
+        for (int col = 0; col < 3; col++)
+        {
+            if (grid[startRow + row][startCol + col] == num)
+                return false;
+        }
+    }
+
+    return true;
+}
+
+// Check whether a number can be placed
+bool isSafe(int grid[SIZE][SIZE],
+            int row,
+            int col,
+            int num)
+{
+    return checkRow(grid, row, num) &&
+           checkColumn(grid, col, num) &&
+           checkBox(grid, row - row % 3,
+                    col - col % 3, num);
+}
+
+// Backtracking Sudoku solver
+bool solveSudoku(int grid[SIZE][SIZE])
+{
+    int row, col;
+    bool emptyCell = false;
+
+    // Find an empty cell
+    for (row = 0; row < SIZE; row++)
+    {
+        for (col = 0; col < SIZE; col++)
+        {
+            if (grid[row][col] == 0)
+            {
+                emptyCell = true;
+                break;
+            }
+        }
+
+        if (emptyCell)
+            break;
+    }
+
+    // No empty cell means puzzle is solved
+    if (!emptyCell)
+        return true;
+
+    // Try numbers from 1 to 9
+    for (int num = 1; num <= 9; num++)
+    {
+        if (isSafe(grid, row, col, num))
+        {
+            grid[row][col] = num;
+
+            // Recursive call
+            if (solveSudoku(grid))
+                return true;
+
+            // Backtracking
+            grid[row][col] = 0;
+        }
+    }
+
+    return false;
+}
+
+// Validate the initial Sudoku grid
+bool validateGrid(int grid[SIZE][SIZE])
+{
+    for (int row = 0; row < SIZE; row++)
+    {
+        for (int col = 0; col < SIZE; col++)
+        {
+            int num = grid[row][col];
+
+            if (num < 0 || num > 9)
+                return false;
+
+            if (num != 0)
+            {
+                grid[row][col] = 0;
+
+                bool safe = isSafe(grid, row, col, num);
+
+                grid[row][col] = num;
+
+                if (!safe)
+                    return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+int main()
+{
+    int grid[SIZE][SIZE];
+
+    cout << "===== SUDOKU SOLVER =====\n";
+
+    cout << "Enter Sudoku values (0 for empty cells):\n";
+
+    for (int row = 0; row < SIZE; row++)
+    {
+        for (int col = 0; col < SIZE; col++)
+        {
+            cin >> grid[row][col];
+        }
+    }
+
+    if (!validateGrid(grid))
+    {
+        cout << "\nInvalid Sudoku input!\n";
+        return 0;
+    }
+
+    cout << "\nOriginal Sudoku:";
+    displayGrid(grid);
+
+    if (solveSudoku(grid))
+    {
+        cout << "\nSudoku Solved Successfully!";
+        cout << "\nFinal Solution:";
+
+        displayGrid(grid);
+    }
+    else
+    {
+        cout << "\nNo solution exists for this Sudoku puzzle!\n";
+    }
+
+    return 0;
+}
